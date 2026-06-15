@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sign Lingo — ASL Detection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ── Header ─────────────────────────────────────────────────────────── -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-left">
+        <span class="logo">Sign Lingo</span>
+        <span class="tagline">Real-time ASL Detection</span>
+      </div>
+      <div class="header-right">
+        <span class="status-indicator" id="statusIndicator">
+          <span class="status-dot" id="statusDot"></span>
+          <span class="status-text" id="statusText">Connecting...</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Main layout ────────────────────────────────────────────────────── -->
+  <main class="main">
+    <div class="main-inner">
+
+      <!-- Left: webcam feed -->
+      <section class="webcam-section">
+
+        <div class="webcam-wrapper">
+          <!-- Hidden video source -->
+          <video id="video" autoplay playsinline muted></video>
+
+          <!-- Canvas where the mirrored frame is drawn -->
+          <canvas id="canvas"></canvas>
+
+          <!-- Top HUD — letter + confidence -->
+          <div class="hud-top" id="hudTop">
+            <span class="hud-letter" id="hudLetter">—</span>
+            <span class="hud-conf"   id="hudConf"></span>
+          </div>
+
+          <!-- Hold progress bar -->
+          <div class="hold-bar-track">
+            <div class="hold-bar-fill" id="holdBar"></div>
+          </div>
+
+          <!-- No hand overlay -->
+          <div class="no-hand-overlay" id="noHand">
+            <span>No hand detected</span>
+          </div>
+
+          <!-- Start overlay -->
+          <div class="start-overlay" id="startOverlay">
+            <div class="start-content">
+              <div class="start-icon">✋</div>
+              <p class="start-title">Ready to detect</p>
+              <p class="start-desc">Camera will turn on and hand landmarks will be shown live</p>
+              <button class="btn-start" id="btnStart">&#9654; Start Detection</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls row under webcam -->
+        <div class="webcam-controls">
+          <button class="btn btn-ghost" id="btnToggle">⏸ Pause</button>
+          <span class="fps-badge" id="fpsDisplay">-- fps</span>
+          <span class="hint-text">Hold a sign for ~0.8s to confirm</span>
+        </div>
+
+      </section>
+
+      <!-- Right: detection panel -->
+      <aside class="panel">
+
+        <!-- Big prediction -->
+        <div class="card prediction-card">
+          <p class="card-label">Detected sign</p>
+          <div class="big-letter" id="bigLetter">—</div>
+          <p class="card-sub" id="signName">Show your hand to begin</p>
+        </div>
+
+        <!-- Confidence -->
+        <div class="card">
+          <div class="conf-row">
+            <span class="card-label">Confidence</span>
+            <span class="conf-value" id="confValue">0%</span>
+          </div>
+          <div class="conf-track">
+            <div class="conf-fill" id="confFill"></div>
+          </div>
+        </div>
+
+        <!-- Top predictions -->
+        <div class="card">
+          <p class="card-label">Top predictions</p>
+          <div id="topPreds" class="top-preds">
+            <div class="top-pred-row">
+              <span class="top-pred-letter">—</span>
+              <div class="top-pred-track"><div class="top-pred-fill" style="width:0%"></div></div>
+              <span class="top-pred-pct">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sentence builder -->
+        <div class="card sentence-card">
+          <div class="sentence-header">
+            <p class="card-label">Sentence</p>
+            <span class="char-count" id="charCount">0 chars</span>
+          </div>
+          <div class="sentence-display">
+            <span id="sentenceText"></span><span class="cursor">|</span>
+          </div>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="action-row">
+          <button class="btn btn-primary"  id="btnSpeak">&#128264; Speak</button>
+          <button class="btn btn-outline"  id="btnSpace">Space</button>
+          <button class="btn btn-outline"  id="btnBack">&#9003; Back</button>
+          <button class="btn btn-danger"   id="btnClear">Clear</button>
+        </div>
+
+      </aside>
+    </div>
+  </main>
+
+  <!-- ── Status bar ─────────────────────────────────────────────────────── -->
+ 
+    <div class="footer-inner">
+      <span id="footerApi">API disconnected</span>
+      <span id="footerFps">0 fps</span>
+      <span id="footerClasses">-- classes</span>
+      <span>Space · Back · Enter to speak · Esc to clear</span>
+    </div>
+  
+
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1646424915/hands.js" crossorigin="anonymous"></script>
+  <script src="app.js"></script>
+</body>
+</html>
